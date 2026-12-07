@@ -1,0 +1,34 @@
+\begin{table}[tbp]
+\centering
+\caption{Displacements and stresses at five points on the top edge of the beam.}
+\label{tab:beam-top-boundary}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Variable & Method & Point 1 & Point 2 & Point 3 & Point 4 & Point 5 \\
+ & $x$ (m) & 0.00 & 0.50 & 1.00 & 1.50 & 2.00 \\
+\midrule
+$u$ (m) & Refined FEM & $0.000000$ & $-0.011810$ & $-0.024639$ & $-0.038382$ & $-0.053637$ \\
+ & DFEM & $0.000000$ & $-0.011806$ & $-0.024602$ & $-0.038332$ & $-0.052682$ \\
+ & FEM-NN & $0.000000$ & $-0.011797$ & $-0.024567$ & $-0.038281$ & $-0.052625$ \\
+\addlinespace[3pt]
+$v$ (m) & Refined FEM & $-0.001063$ & $-0.001353$ & $-0.001434$ & $0.003347$ & $0.030761$ \\
+ & DFEM & $-0.001068$ & $-0.001362$ & $-0.001429$ & $0.003336$ & $0.029823$ \\
+ & FEM-NN & $-0.001085$ & $-0.001377$ & $-0.001424$ & $0.003334$ & $0.029791$ \\
+\addlinespace[3pt]
+$\sigma_{xx}$ (Pa) & Refined FEM & $-24.272$ & $-23.971$ & $-25.980$ & $-29.789$ & $-11.104$ \\
+ & DFEM & $-24.132$ & $-25.202$ & $-25.907$ & $-29.625$ & $-3.973$ \\
+ & FEM-NN & $-24.112$ & $-23.808$ & $-25.875$ & $-29.637$ & $-5.336$ \\
+\addlinespace[3pt]
+$\sigma_{yy}$ (Pa) & Refined FEM & $-0.121$ & $-0.109$ & $-0.148$ & $-0.243$ & $11.004$ \\
+ & DFEM & $-0.023$ & $-0.446$ & $0.009$ & $0.033$ & $4.533$ \\
+ & FEM-NN & $0.035$ & $0.042$ & $-0.028$ & $-0.018$ & $2.741$ \\
+\addlinespace[3pt]
+$\sigma_{xy}$ (Pa) & Refined FEM & $0.008$ & $-5.064$ & $-10.009$ & $-15.047$ & $-9.947$ \\
+ & DFEM & $0.008$ & $-5.044$ & $-10.050$ & $-14.976$ & $-11.810$ \\
+ & FEM-NN & $-0.025$ & $-5.093$ & $-10.012$ & $-14.971$ & $-12.274$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\parbox{\linewidth}{\footnotesize All five points lie at $y=1$ m in the initial configuration. FEM stresses are recovered nodal values. Neural stresses are obtained by automatic differentiation. Both networks were trained on the same coarse Q4 mesh for 50,000 Adam steps. Point 5 is the corner shared by the loaded top edge and the traction-free right edge.}
+\end{table}

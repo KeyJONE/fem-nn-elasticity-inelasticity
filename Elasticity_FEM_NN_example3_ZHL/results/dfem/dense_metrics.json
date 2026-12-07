@@ -1,0 +1,57 @@
+{
+  "evaluation_reference": "data/refined_q4_reference.mat",
+  "reference_sha256": "37bae74275cf00180252811b858521966cb85fa35bdf508e1d776c3600fa3871",
+  "evaluation_dtype": "float64",
+  "evaluation_device": "cpu",
+  "training_device": "cuda:0",
+  "tanh_layers": 7,
+  "hidden_width": 60,
+  "parameters": 22262,
+  "adam_rows": 50000,
+  "training_seconds": 171.54211589999613,
+  "lbfgs_steps": 0,
+  "checkpoint_sha256": "06e3ec7ab0dfaf6d0b914b9d53af8375b62b9d90363556bcc53945cab0c42482",
+  "top_probes_nearest_x_distance_m": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "nodal_relative_l2_percent": {
+    "u": 0.23867375898025406,
+    "v": 0.5134068404912099,
+    "sigma_xx": 3.4887895615622293,
+    "sigma_yy": 5.023603790060917,
+    "sigma_xy": 2.9868823933216575
+  },
+  "max_abs_err": {
+    "u": 0.0009555205493636879,
+    "v": 0.0009379864760425752,
+    "sigma_xx": 15.710254090063456,
+    "sigma_yy": 27.380707915208845,
+    "sigma_xy": 9.618730908567937
+  },
+  "peak_abs_error_coordinates": {
+    "u": [
+      2.0,
+      1.0
+    ],
+    "v": [
+      2.0,
+      1.0
+    ],
+    "sigma_xx": [
+      2.0,
+      0.037500009
+    ],
+    "sigma_yy": [
+      2.0,
+      0.0
+    ],
+    "sigma_xy": [
+      2.0,
+      0.037500009
+    ]
+  }
+}

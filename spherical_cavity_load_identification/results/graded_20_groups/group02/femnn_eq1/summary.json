@@ -1,0 +1,32 @@
+{
+  "group_id": 2,
+  "observations_sha256": "5d7f17e79cd63e1d82ad7eed78c6a5c917722f60e301fd498f0825be61e9dfb0",
+  "observations_mat_sha256": "dcf297bad6a3b5868c161a29758a053179224a27e9237d885fc45cafa285c56d",
+  "sampled_nodes": 439,
+  "observed_dofs": 1219,
+  "free_dofs": 6006,
+  "u_ref_m": 0.0010870346169336252,
+  "p_ref_pa": 108703.46169336252,
+  "p_hat_pa": 99485.561166207,
+  "p_true_pa": 100000.0,
+  "relative_free_equilibrium_residual": 1.9732686339942949,
+  "observation_fit_rms_m": 1.5275615486537433e-06,
+  "training": {
+    "p_hat": 0.9152014077237214,
+    "equilibrium_norm": 0.23956323481053432,
+    "data_norm": 0.04906334978116567,
+    "loss": 0.2886265845917,
+    "equilibrium_weight": 1,
+    "adam_steps": 50000,
+    "adam_initial_lr": 0.001,
+    "adam_milestones": [
+      20000,
+      35000
+    ],
+    "initial_p_nd": 0.5,
+    "training_seconds": 112.36490280000726,
+    "seed": 1234,
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  }
+}

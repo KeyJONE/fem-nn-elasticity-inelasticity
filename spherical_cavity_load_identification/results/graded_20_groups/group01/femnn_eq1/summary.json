@@ -1,0 +1,54 @@
+{
+  "half_side_m": 1.0,
+  "hole_radius_m": 0.3,
+  "young_modulus_pa": 100000000.0,
+  "poisson_ratio": 0.3,
+  "mesh": "graded",
+  "nodes": 2197,
+  "hex8_elements": 1764,
+  "free_dofs": 6006,
+  "sampled_nodes": 439,
+  "observed_dofs": 1196,
+  "observed_axial_dofs": 407,
+  "node_seed": 2026,
+  "noise_seed": 2027,
+  "noise_fraction": 0.03,
+  "u_ref_m": 0.0010870346169336252,
+  "noise_sd_m": 3.2611038508008756e-05,
+  "p_ref_pa": 108703.46169336252,
+  "nodal_force_ref_n": 108703.46169336252,
+  "p_true_pa": 100000.0,
+  "p_hat_pa": 110506.79498984177,
+  "p_initial_pa": 54351.73084668126,
+  "relative_free_equilibrium_residual": 1.808393765130938,
+  "observation_fit_rms_m": 1.543420502130301e-06,
+  "last_5000_logged_range_pa": [
+    110285.68614873153,
+    110506.79498984177
+  ],
+  "forward_relative_residual": 2.38013227035929e-14,
+  "resultant_reaction_n": [
+    -9.477219009568216e-11,
+    2.3774759938532952e-11,
+    -99999.9999999998
+  ],
+  "absolute_relative_error_pct": 10.506794989841772,
+  "training": {
+    "p_hat": 1.0165894744140367,
+    "equilibrium_norm": 0.24386860075474548,
+    "data_norm": 0.04910282515851963,
+    "loss": 0.2929714259132651,
+    "equilibrium_weight": 1.0,
+    "adam_steps": 50000,
+    "adam_initial_lr": 0.001,
+    "adam_milestones": [
+      20000,
+      35000
+    ],
+    "initial_p_nd": 0.5,
+    "training_seconds": 112.20474810000451,
+    "seed": 1234,
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  }
+}
