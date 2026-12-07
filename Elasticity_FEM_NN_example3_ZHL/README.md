@@ -1,6 +1,6 @@
 # 圆孔梁在顶边剪切荷载下的响应
 
-本项目复现修改稿第 3.3 节的图 8 至图 12 和表 4，并用同一圆孔梁比较 FEM-NN、DFEM 和标准强形式 PINN。
+本项目比较同一圆孔梁上的 FEM-NN、DFEM 和标准强形式 PINN。目录中图 8 至图 12 和表 4 的文件名沿用早期修改稿第 3.3 节的编号。三列应力散度对照图在当前稿件中为图 7。
 
 ## 算例与网格
 
@@ -45,36 +45,59 @@ solve_refined_q4_reference('refined_q4_check.mat');
 
 图 10(a) 按 Fuhg 和 Bouklas 的文献重建 300 x 150 的 mDEM 采样网格，孔外有 44,296 个网格点。该面板用于比较布点，图 11、图 12 和表 4 使用本地 FEM、FEM-NN 和 DFEM 的结果。
 
-## FEM-NN 与 DFEM 的无量纲应力散度
+## 无量纲应力散度
 
-[计算脚本](stress_divergence/compute_stress_divergence.py) 分别读取两种方法训练 50,000 步后的权重，在相同的粗、密网格上对网络直接自动微分。下文用后缀 `_nd` 表示无量纲量。各应力分量除以 20 Pa，两个坐标分别为 `x_nd = x / (2 m)` 和 `y_nd = y / (2 m)`。散度的两个分量由下列偏导数组成。
+散度有两个分量，$r_x$ 衡量水平方向的平衡，$r_y$ 衡量竖直方向的平衡。本算例体力为零，精确解在域内满足 $r_x=r_y=0$。用 2 m 归一化坐标、用 20 Pa 归一化应力后，对无量纲坐标求导得到
 
-```text
-r_x = d(sigma_xx_nd)/d(x_nd) + d(sigma_xy_nd)/d(y_nd)
-r_y = d(sigma_xy_nd)/d(x_nd) + d(sigma_yy_nd)/d(y_nd)
-```
+$$
+r_x=\frac{\partial\sigma_{xx,\mathrm{nd}}}{\partial x_{\mathrm{nd}}}+\frac{\partial\sigma_{xy,\mathrm{nd}}}{\partial y_{\mathrm{nd}}},\qquad r_y=\frac{\partial\sigma_{xy,\mathrm{nd}}}{\partial x_{\mathrm{nd}}}+\frac{\partial\sigma_{yy,\mathrm{nd}}}{\partial y_{\mathrm{nd}}}.
+$$
 
-体力为零时，连续平衡方程要求两个分量均为零。[对照云图](stress_divergence/stress_divergence_comparison_linear.pdf) 绘制节点上的有符号分量，各方法共用线性色标。[FEM-NN 数据](stress_divergence/stress_divergence_nd.mat) 和 [DFEM 数据](stress_divergence/dfem_stress_divergence_nd.mat) 包含节点值、各单元 3 x 3 高斯点的散度及面积权重。原 FEM-NN 数据中记录的检查点文件哈希来自早期独立目录，已核对其模型参数与本项目权重逐张量相同。
+### 论文图 7 的数字怎么读
 
-按密网格的 133,632 个内部高斯点做面积加权比较，DFEM 在约 74.35% 的面积上散度模长比 FEM-NN 大，粗网格上为 74.11%。局部较大的残差使 FEM-NN 的全域均方根更高。
+图 7（[PDF](stress_divergence/stress_divergence_three_methods_linear.pdf)、[PNG](stress_divergence/stress_divergence_three_methods_linear.png)）从左到右依次比较 Q4 FEM、FEM-NN 和 DFEM。上排每幅图下面的数字是水平方向的 RMS（均方根），下排是竖直方向的 RMS。例如，FEM-NN 上排的 **2.62** 衡量整个梁的水平平衡残差，下排的 **3.44** 衡量整个梁的竖直平衡残差。[四列扩展图](stress_divergence/stress_divergence_four_methods_linear.pdf) 增加了标准 PINN，计算方法相同。
+
+**图下的数字**按论文式 (28) 计算。三种方法都在同一张加密网格上评估，每个 Q4 单元取 $2\times2=4$ 个高斯点，14,848 个单元合计 59,392 点。计算水平 RMS 时，将每个点的 $r_x$ 平方，按该点代表的物理面积 $w_g$ 加权求平均，再开平方。计算竖直 RMS 时，把 $r_x$ 换成 $r_y$。$w_g$ 等于参考单元的高斯积分权重乘以该点映射的雅可比行列式绝对值，所有点的权重之和就是梁扣除圆孔后的面积（约 1.96860 平方米）。
+
+$$
+\mathrm{RMS}(r_a)=\sqrt{\frac{\sum_g w_g\,r_a(g)^2}{\sum_g w_g}},\qquad a=x,y.
+$$
+
+**图中的颜色**表示带符号的局部散度，共用 $-1$ 至 $1$ 的线性色标。超出范围的值显示为端点颜色。计算 RMS 时使用完整数值。
+
+- **第一列 Q4 FEM** 用[加密 FEM 参考解](data/refined_q4_reference.mat)恢复节点应力。先把高斯点应变外推至单元节点，在共享节点按相邻单元面积平均，再乘材料矩阵得到节点应力。在单元内用 Q4 型函数插值该应力并求导，得到四个高斯点的散度。上排用四个 $r_x$ 的算术平均值给该单元上色，下排同理。图下的 RMS 使用单元平均之前的高斯点值。
+- **其余各列（神经网络）** 在加密网格的节点处用自动微分求散度，将每个 Q4 划分成两个三角形，在三角形内线性插值节点值来画云图。计算 RMS 时，另在高斯点直接对网络求导。此处 Q4 型函数用于确定积分点的位置和面积权重。
+
+### 为什么还计算每单元 3 × 3 个高斯点
+
+为检查四个点是否足以算准网络的 RMS，保持网格和训练好的网络不变，将每个单元的积分点从 4 个增加到 9 个，全网格共 133,632 点。重新计算后，FEM-NN 和 DFEM 在两个方向上的 RMS 与图 7 所用结果的绝对差都小于 0.00003。
+
+这组 9 点数据也用于比较残差出现在梁的哪些区域。在每个高斯点计算散度大小 $\sqrt{r_x^2+r_y^2}$，再把 FEM-NN 的散度大小低于 DFEM 的点所代表的面积加起来，约占梁面积的 **74.35%**（加密网格）。同样计算在粗网格上得到 74.11%。
+
+### 三种网络的整体散度与位移误差
+
+表中每种网络只列**一个整体散度值**。在加密网格每个单元的 9 个高斯点上，先算 $r_x^2+r_y^2$，再按面积加权求平均并开平方。以 FEM-NN 为例，在这组点上分别算得两个方向的 RMS 为 2.61736 和 3.43897，合起来就是 $\sqrt{2.61736^2+3.43897^2}\approx 4.322$。位移误差则在加密网格的 15,152 个节点上与 Q4 FEM 位移比较。
+
+| 方法 | 整体散度 RMS | 水平位移相对 L2 误差 | 竖直位移相对 L2 误差 |
+| --- | ---: | ---: | ---: |
+| FEM-NN | 4.322 | 0.393% | 0.676% |
+| DFEM | 3.800 | 0.239% | 0.513% |
+| 标准 PINN | 0.00154 | 87.50% | 101.30% |
+
+### 计算与重绘
+
+[网络散度脚本](stress_divergence/compute_stress_divergence.py)读取已有权重。[FEM-NN](stress_divergence/stress_divergence_nd.mat)、[DFEM](stress_divergence/dfem_stress_divergence_nd.mat) 和 [PINN](stress_divergence/pinn_stress_divergence_nd.mat) 的数据文件保存了节点散度、每单元 9 个高斯点的散度和面积权重，以及加密网格每单元 4 点计算的分量 RMS。[Q4 散度脚本](stress_divergence/compute_q4_stress_divergence.py)可重新生成[四个高斯点的散度和单元平均值](stress_divergence/q4_refined_stress_divergence.mat)。FEM-NN 数据中记录的检查点哈希来自早期目录，其网络参数已与本项目权重逐张量核对。
+
+从算例根目录运行以下命令。使用已保存的数据重绘时，直接运行对应的绘图命令即可。
 
 ```powershell
 python stress_divergence/compute_stress_divergence.py --method femnn
 python stress_divergence/compute_stress_divergence.py --method dfem
-python stress_divergence/plot_stress_divergence.py
+python stress_divergence/plot_stress_divergence.py --compare-q4
+python stress_divergence/plot_stress_divergence.py --compare-pinn
 ```
 
-使用已保存的数据重绘时，只需运行最后一条命令。默认比较 FEM-NN 和 DFEM，加上 `--compare-pinn` 可在密网格上依次比较 Q4 FEM、FEM-NN、DFEM 和 PINN。
-
-运行 `python stress_divergence/plot_stress_divergence.py --compare-q4` 可单独生成三列发表版（[PNG](stress_divergence/stress_divergence_three_methods_linear.png)、[PDF](stress_divergence/stress_divergence_three_methods_linear.pdf)）。三列依次为 Q4 FEM、FEM-NN 和 DFEM，上下两行分别为 `r_x` 和 `r_y`，共用 `-1` 至 `1` 的线性色标。
-
-### 密网格 Q4 FEM 的恢复应力散度
-
-运行 `python stress_divergence/compute_q4_stress_divergence.py` 可重新生成 [Q4 高斯点与单元平均数据](stress_divergence/q4_refined_stress_divergence.mat)。[FEM 求解器](fem/solve_refined_q4_reference.m) 已将每个单元 2 x 2 高斯点的结果外推至四个节点，并在共享节点按相邻单元面积加权平均。本算例的材料矩阵为常量，所以先恢复应变再乘材料矩阵，与直接恢复应力等价。[散度计算](stress_divergence/compute_q4_stress_divergence.py) 读取同一参考解的 `stressNodal`，用四个 Q4 型函数分别插值节点上的 `sigma_xx`、`sigma_yy`、`sigma_xy`，在原四个高斯点计算空间导数并组成散度。乘以 (2 m)/(20 Pa) 后得到无量纲散度。
-
-四方法图的第一列（Q4 FEM）按单元上色。上排取该单元四个高斯点上 `r_x` 的算术平均，下排取 `r_y` 的算术平均，均保留正负号。后三列（FEM-NN、DFEM、PINN）先在密网格节点处用自动微分求散度。绘图时，将每个 Q4 沿对角线分成两个三角形，在各三角形内对顶点的散度分量作线性插值，再按等值区间填色。四列共用 `-1` 至 `1` 的线性色标。
-
-图中四列的分量 RMS 均按同一密网格的 59,392 个高斯点（每个单元 2 x 2 点）做面积加权。第一列使用单元平均前的恢复应力散度，`r_x` 和 `r_y` 的 RMS 分别为 1.22194 和 1.27127，向量 RMS 为 1.76331。恢复应力时的节点平均已平滑原始单元应力在公共边上的跳跃。后三列直接将各高斯点的无量纲坐标输入网络，在该点对应力自动微分求散度。计算这三列的 RMS 时，Q4 型函数仅用于确定高斯点的物理位置和积分权重。
+不带参数运行 `python stress_divergence/plot_stress_divergence.py` 会生成[仅含 FEM-NN 和 DFEM 的粗、密网格对照图](stress_divergence/stress_divergence_comparison_linear.pdf)。这份补充图使用各自网格上每单元 9 个高斯点，分别标出两个方向的 RMS。
 
 ## 标准强形式 PINN
 
@@ -98,32 +121,6 @@ python stress_divergence/plot_stress_divergence.py --compare-pinn
 python plots/plot_method_comparisons.py --pinn
 ```
 
-第一条命令将新训练写入独立目录。第二、三条使用随项目保存的 [PINN 权重](results/pinn/model.pt)。最后两条分别生成[四种方法的线性散度云图](stress_divergence/stress_divergence_four_methods_linear.pdf)和[按图 11、12 版式绘制的 PINN 位移与应力云图](figures/PINN_strong_form_fields.pdf)。散度图上排为 `r_x`，下排为 `r_y`，共用 `-1` 至 `1` 的线性色标。PINN 位移与应力图同时显示加密 FEM 参考解、PINN 预测和绝对误差，并逐行标注节点相对 L2 误差。
-
-下表的散度一栏采用每个单元 3 x 3 高斯点，汇总两个分量得到一个向量 RMS。上文的四方法图则采用每个单元 2 x 2 高斯点，逐行标出各分量的 RMS。位移两栏均使用密网格的 15,152 个节点。
-
-| 方法 | 散度向量的面积加权 RMS | 水平位移相对 L2 误差 | 竖向位移相对 L2 误差 |
-| --- | ---: | ---: | ---: |
-| FEM-NN | 4.322 | 0.393% | 0.676% |
-| DFEM | 3.800 | 0.239% | 0.513% |
-| 标准 PINN | 0.00154 | 87.50% | 101.30% |
-
-**面积权重 `w`** 表示一个高斯点在面积积分中代表多少物理面积，单位为平方米。在单元 `e` 的第 `(i,j)` 个高斯点，`a_i` 和 `a_j` 是参考单元两个方向的一维高斯积分权重，`J` 是从参考坐标到物理坐标（米）的雅可比矩阵。该点的面积权重为
-
-```text
-w = a_i * a_j * abs(det(J))
-```
-
-例如，对面积为 `A` 的矩形单元做 2 x 2 高斯积分时，每个点的 `w` 都是 `A/4`。一般四边形的 `det(J)` 可随高斯点的位置变化。
-
-令 `g` 遍历全网格的所有高斯点。`sum_g(w[g])` 就是网格总面积，约为 1.96860 平方米。散度向量的面积加权均方根为
-
-```text
-RMS = sqrt(sum_g(w[g] * (r_x[g]^2 + r_y[g]^2)) / sum_g(w[g]))
-```
-
-单个分量的 RMS 只取该分量的平方。这里的 `w` 仅用于按面积汇总结果。Q4 图中一个单元的颜色取四个高斯点的算术平均，每点占 1/4。PINN 训练的五个损失项另按系数 1 相加。
-
-位移相对 L2 误差采用节点值。例如水平位移为 `100% * sqrt(sum_k((u_pred[k] - u_FEM[k])^2) / sum_k(u_FEM[k]^2))`，其中 `k` 遍历全部评估节点。竖向位移用 `v` 作同样计算。
+第一条命令将新训练写入独立目录。第二、三条使用随项目保存的 [PINN 权重](results/pinn/model.pt)。最后两条分别生成[四种方法的线性散度云图](stress_divergence/stress_divergence_four_methods_linear.pdf)和[按图 11、12 版式绘制的 PINN 位移与应力云图](figures/PINN_strong_form_fields.pdf)。PINN 位移与应力图同时显示加密 FEM 参考解、PINN 预测和绝对误差，并逐行标注节点相对 L2 误差。
 
 标准 PINN 在本次等权训练后，顶边无量纲牵引的残差范数仍为规定牵引范数的 84.02%。这个解在域内接近平衡，但没有准确满足施加的面力。
