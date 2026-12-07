@@ -1,5 +1,7 @@
 # Block3D：PyCharm 操作速查
 
+块体采用标准三维 B-bar。每个 Hex8 单元在八个高斯点上计算体积应变的体积加权平均值。平均值与当前高斯点体积应变之差的三分之一分别加到三个正应变分量上，再进行三维 J2 本构更新。
+
 打开 `Main_DeepFEM_Plasticity.py`，修改顶部设置，保存后点击运行。使用已配置的解释器，**脚本参数留空**；不需要 CMD。结果默认保存在项目 `results`。
 
 ## 1. 从头训练 1–4 步或 1–5 步
@@ -36,6 +38,8 @@ PLOT_STEPS = (1, 2, 3, 4, 5)  # 只画 Step 3 就写 (3,)
 
 ## 3. 已有 Step 4，只继续 Step 5
 
+GitHub 版本省略了五个加载步的 `candidate_checkpoint.pt`（每个约 43 MB）。从头训练会在各步结果目录生成检查点。下面两种续训模式分别需要本地第 4 步和第 5 步的检查点。
+
 ```python
 RUN_MODE = 'resume_next_step'
 RESUME_CHECKPOINT = 'results/step_04/candidate_checkpoint.pt'
@@ -56,6 +60,8 @@ RESUME_LBFGS_TOTAL = 150000  # 累计上限：已有 10 万，就最多追加 5 
 
 ## 4. 保存内容与比较口径
 
+GitHub 版本提供了五步[已提取的 Abaqus 参考场和荷载-沉降数据](abaqus/)及[FEM-NN 场结果](results/)，可直接重画五步对照图。原始 `block3d_1p75.odb`（约 152 MB）未上传。如需查看完整 Abaqus 分析历史，可用随附的[输入文件](data/block3d_1p75.inp)在 Abaqus 中重新求解。
+
 每步保存原始场 NPZ、续算检查点、训练日志，以及两张 PNG：`result_comparison.png`（FEM/NN 对照，共用色标）和 `absolute_error.png`（FEM/绝对误差）。`summary.csv` 记录训练状态，`metrics.csv` 保存五项 L2、两侧反力及反力误差。
 
 - **训练用完整模型，云图取 1/4 切开看。**
@@ -65,7 +71,7 @@ RESUME_LBFGS_TOTAL = 150000  # 累计上限：已有 10 万，就最多追加 5 
 
 ## 5. 3 个与 30 个输入特征
 
-对应 `NN_FEM_Plasticity.pdf` 第 4.4 节和附录 E。两组均采用 `representation='symmetric_fourier'`，共享折叠坐标和位移构造。3 特征组设 `frequencies=[]`。30 特征组设 `frequencies=[1, 2, 4, 6]`，在 3 个折叠坐标之外加入 3 个网格层坐标、12 个正弦项和 12 个余弦项。
+对应理论稿 `NN_FEM_Plasticity.pdf`（未收录于本仓库）第 4.4 节和附录 E。两组均采用 `representation='symmetric_fourier'`，共享折叠坐标和位移构造。3 特征组设 `frequencies=[]`。30 特征组设 `frequencies=[1, 2, 4, 6]`，在 3 个折叠坐标之外加入 3 个网格层坐标、12 个正弦项和 12 个余弦项。
 
 30 特征组的五个加载步位于 `results/step_01` 至 `results/step_05`。3 特征组保存了[第 1 步](results/step_01_compare_3_30_features/)和[第 2 步](results/step_02_compare_3_30_features/)的场文件 `A_final_result.npz` 和对应的两组对照图。复算这组对照时，在主脚本设置 `TRAIN_THROUGH_STEP=2` 和独立的 `OUTPUT_DIRECTORY`。
 

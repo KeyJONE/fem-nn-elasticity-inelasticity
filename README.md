@@ -14,12 +14,12 @@ FEM-NN and finite element second-order cone programming (FE-SOCP) estimate the a
 
 ## [Cyclic loading of a notched plate](j2_notched_plate_plane_strain_bbar/)
 
-A plane-strain plate undergoes tensile loading, unloading, and reverse loading. FEM-NN uses a B-bar formulation and J2 plasticity with isotropic hardening to track displacement, stress, and plastic strain through all three steps.
+A plane-strain plate undergoes tensile loading, unloading, and reverse loading. The two-dimensional B-bar correction is shared equally between the two in-plane normal strains, and the total out-of-plane strain stays zero. The material update uses three-dimensional J2 plasticity with isotropic hardening. [Background on the 2D B-bar correction (in Chinese)](https://mp.weixin.qq.com/s/7Tn-LuvGMfGxOUnXCqdwWQ).
 
 ![Notched plate mesh, displacement constraints, and three-step loading history](j2_notched_plate_plane_strain_bbar/figures/notched_plate_geometry_loading.png)
 
 ## [Indentation of a three-dimensional elastoplastic block](block3d_adam_lbfgs/)
 
-A square patch at the center of the top face is pressed into a nearly incompressible, perfectly plastic block. FEM-NN predictions are compared with Abaqus over five load steps. The first two steps also compare networks with 3 and 30 input features.
+A square patch at the center of the top face is pressed into a nearly incompressible, perfectly plastic block. The standard three-dimensional B-bar formulation distributes the volumetric strain correction equally among all three normal strains. FEM-NN predictions are compared with Abaqus over five load steps, with 3 and 30 input features compared in the first two. The extracted Abaqus fields are included. The [example README](block3d_adam_lbfgs/README.md) explains how to regenerate the omitted ODB and training checkpoints.
 
 ![Block geometry, centered loading patch, and boundary conditions](block3d_adam_lbfgs/block_center_load.svg)
