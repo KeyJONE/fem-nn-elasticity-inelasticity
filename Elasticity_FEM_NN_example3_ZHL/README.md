@@ -68,15 +68,9 @@ $$
 - **第一列 Q4 FEM** 用[加密 FEM 参考解](data/refined_q4_reference.mat)恢复节点应力。先把高斯点应变外推至单元节点，在共享节点按相邻单元面积平均，再乘材料矩阵得到节点应力。在单元内用 Q4 型函数插值该应力并求导，得到四个高斯点的散度。上排用四个 $r_x$ 的算术平均值给该单元上色，下排同理。图下的 RMS 使用单元平均之前的高斯点值。
 - **其余各列（神经网络）** 在加密网格的节点处用自动微分求散度，将每个 Q4 划分成两个三角形，在三角形内线性插值节点值来画云图。计算 RMS 时，另在高斯点直接对网络求导。此处 Q4 型函数用于确定积分点的位置和面积权重。
 
-### 为什么还计算每单元 3 × 3 个高斯点
+### 补充结果：三种网络的整体散度与位移误差
 
-为检查四个点是否足以算准网络的 RMS，保持网格和训练好的网络不变，将每个单元的积分点从 4 个增加到 9 个，全网格共 133,632 点。重新计算后，FEM-NN 和 DFEM 在两个方向上的 RMS 与图 7 所用结果的绝对差都小于 0.00003。
-
-这组 9 点数据也用于比较残差出现在梁的哪些区域。在每个高斯点计算散度大小 $\sqrt{r_x^2+r_y^2}$，再把 FEM-NN 的散度大小低于 DFEM 的点所代表的面积加起来，约占梁面积的 **74.35%**（加密网格）。同样计算在粗网格上得到 74.11%。
-
-### 三种网络的整体散度与位移误差
-
-表中每种网络只列**一个整体散度值**。在加密网格每个单元的 9 个高斯点上，先算 $r_x^2+r_y^2$，再按面积加权求平均并开平方。以 FEM-NN 为例，在这组点上分别算得两个方向的 RMS 为 2.61736 和 3.43897，合起来就是 $\sqrt{2.61736^2+3.43897^2}\approx 4.322$。位移误差则在加密网格的 15,152 个节点上与 Q4 FEM 位移比较。
+表中用一个数概括两个方向的平衡残差。先在每个高斯点算 $r_x^2+r_y^2$，再按面积加权求平均并开平方。例如，FEM-NN 的整体散度 RMS 为 **4.322**。位移误差在加密网格的 15,152 个节点上与 Q4 FEM 位移比较。
 
 | 方法 | 整体散度 RMS | 水平位移相对 L2 误差 | 竖直位移相对 L2 误差 |
 | --- | ---: | ---: | ---: |
@@ -84,9 +78,13 @@ $$
 | DFEM | 3.800 | 0.239% | 0.513% |
 | 标准 PINN | 0.00154 | 87.50% | 101.30% |
 
+在加密网格上逐点比较散度大小 $\sqrt{r_x^2+r_y^2}$，FEM-NN 的残差小于 DFEM 的区域占梁面积的 **74.35%**（粗网格为 74.11%）。
+
+积分说明：表中整体散度、上述面积占比和[单独保存的双列网络对照图](stress_divergence/stress_divergence_comparison_linear.pdf)采用每单元 3×3 个高斯点。
+
 ### 计算与重绘
 
-[网络散度脚本](stress_divergence/compute_stress_divergence.py)读取已有权重。[FEM-NN](stress_divergence/stress_divergence_nd.mat)、[DFEM](stress_divergence/dfem_stress_divergence_nd.mat) 和 [PINN](stress_divergence/pinn_stress_divergence_nd.mat) 的数据文件保存了节点散度、每单元 9 个高斯点的散度和面积权重，以及加密网格每单元 4 点计算的分量 RMS。[Q4 散度脚本](stress_divergence/compute_q4_stress_divergence.py)可重新生成[四个高斯点的散度和单元平均值](stress_divergence/q4_refined_stress_divergence.mat)。FEM-NN 数据中记录的检查点哈希来自早期目录，其网络参数已与本项目权重逐张量核对。
+[网络散度脚本](stress_divergence/compute_stress_divergence.py)读取已有权重。[FEM-NN](stress_divergence/stress_divergence_nd.mat)、[DFEM](stress_divergence/dfem_stress_divergence_nd.mat) 和 [PINN](stress_divergence/pinn_stress_divergence_nd.mat) 的数据文件保存了节点和高斯点处的散度、积分权重及 RMS。[Q4 散度脚本](stress_divergence/compute_q4_stress_divergence.py)可重新生成[高斯点散度和单元平均值](stress_divergence/q4_refined_stress_divergence.mat)。FEM-NN 数据中记录的检查点哈希来自早期目录，其网络参数已与本项目权重逐张量核对。
 
 从算例根目录运行以下命令。使用已保存的数据重绘时，直接运行对应的绘图命令即可。
 
@@ -97,7 +95,7 @@ python stress_divergence/plot_stress_divergence.py --compare-q4
 python stress_divergence/plot_stress_divergence.py --compare-pinn
 ```
 
-不带参数运行 `python stress_divergence/plot_stress_divergence.py` 会生成[仅含 FEM-NN 和 DFEM 的粗、密网格对照图](stress_divergence/stress_divergence_comparison_linear.pdf)。这份补充图使用各自网格上每单元 9 个高斯点，分别标出两个方向的 RMS。
+不带参数运行 `python stress_divergence/plot_stress_divergence.py` 可重绘 FEM-NN 和 DFEM 在粗、密网格上的双列对照图。
 
 ## 标准强形式 PINN
 
