@@ -20,6 +20,8 @@ A plane-strain plate undergoes tensile loading, unloading, and reverse loading. 
 
 ## [Indentation of a three-dimensional elastoplastic block](block3d_adam_lbfgs/)
 
-A square patch at the center of the top face is pressed into a nearly incompressible, perfectly plastic block. The standard three-dimensional B-bar formulation distributes the volumetric strain correction equally among all three normal strains. FEM-NN predictions are compared with Abaqus over five load steps, with 3 and 30 input features compared in the first two. The extracted Abaqus fields are included. The [example README](block3d_adam_lbfgs/README.md) explains how to regenerate the omitted ODB and training checkpoints.
+A square patch at the center of the top face is pressed into a nearly incompressible, perfectly plastic block. The standard three-dimensional B-bar formulation distributes the volumetric strain correction equally among all three normal strains. FEM-NN predictions are compared with Abaqus over five load steps, with 3 and 30 input features compared in the first two.
+
+All five load steps can be replotted from the saved fields. **Training from a fresh download must start at load step 1** because the published results omit the training checkpoints. A local training run writes the checkpoints needed to resume later. [Training and restart instructions](block3d_adam_lbfgs/README.md)
 
 ![Block geometry, centered loading patch, and boundary conditions](block3d_adam_lbfgs/block_center_load.svg)
