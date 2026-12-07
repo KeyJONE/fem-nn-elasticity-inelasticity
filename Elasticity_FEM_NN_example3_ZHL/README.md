@@ -1,6 +1,6 @@
 # 圆孔梁在顶边剪切荷载下的响应
 
-本项目比较同一圆孔梁上的 FEM-NN、DFEM 和标准强形式 PINN。下文图表编号与当前稿件第 3.1 节一致。图 2 至图 6 对应仓库中以 `Fig08` 至 `Fig12` 开头的文件，表 3 对应 `Table04`。
+本项目比较同一圆孔梁上的 FEM-NN、DFEM 和标准强形式 PINN。
 
 ## 算例与网格
 
@@ -11,15 +11,15 @@
 | FEM-NN 和 DFEM 的训练网格，也是 PINN 配点的来源 | 1,004 | 928 | [坐标、连接关系、刚度矩阵、荷载和约束自由度](data/coarse_system.mat) |
 | FEM 参考解和三种网络的场评估 | 15,152 | 14,848 | [加密网格、位移、应变和应力](data/refined_q4_reference.mat) |
 
-两份 MAT 保留了各自的索引约定。粗网格文件中的单元连接关系和自由度从 0 开始，加密网格文件中的单元连接关系从 1 开始。[MATLAB 求解器](fem/solve_refined_q4_reference.m) 从粗网格连续加密两次，会把孔壁上的新节点投影到圆弧。图 3 的剪应变分量采用张量剪应变，为工程剪应变的一半，即 `epsilon_xy = gamma_xy / 2`。
+两份 MAT 保留了各自的索引约定。粗网格文件中的单元连接关系和自由度从 0 开始，加密网格文件中的单元连接关系从 1 开始。[MATLAB 求解器](fem/solve_refined_q4_reference.m) 从粗网格连续加密两次，会把孔壁上的新节点投影到圆弧。参考解中的张量剪应变为工程剪应变的一半，即 `epsilon_xy = gamma_xy / 2`。
 
 ## 训练与评估
 
-[FEM-NN](train_femnn.py) 最小化未约束节点自由度上的无量纲离散力平衡残差范数（L2）。[DFEM](train_dfem.py) 最小化无量纲离散总势能。两种方法在同一粗网格上分别训练，使用相同的[网络结构](model.py)和初始权重。从输入坐标到输出位移共有 7 个 tanh 隐藏层，每层 60 个神经元。代码将第一层命名为 `input_layer`，其余六层列在 `hidden_layers` 中。训练使用双精度、Xavier 初始化和随机种子 1234。两组均训练 50,000 步 Adam，初始学习率为 0.001，在第 20,000 和 35,000 步完成后各乘以 0.1。论文计算使用的参考尺度为 2 m、0.04 m、20 Pa 和 40 N，分别对应长度、位移、应力和力。
+[FEM-NN](train_femnn.py) 最小化未约束节点自由度上的无量纲离散力平衡残差范数（L2）。[DFEM](train_dfem.py) 最小化无量纲离散总势能。两种方法在同一粗网格上分别训练，使用相同的[网络结构](model.py)和初始权重。从输入坐标到输出位移共有 7 个 tanh 隐藏层，每层 60 个神经元。代码将第一层命名为 `input_layer`，其余六层列在 `hidden_layers` 中。训练使用双精度、Xavier 初始化和随机种子 1234。两组均训练 50,000 步 Adam，初始学习率为 0.001，在第 20,000 和 35,000 步完成后各乘以 0.1。本算例使用的参考尺度为 2 m、0.04 m、20 Pa 和 40 N，分别对应长度、位移、应力和力。
 
-[results/femnn](results/femnn/) 和 [results/dfem](results/dfem/) 各含论文的模型权重、训练历史、加密网格预测、顶边五个指定位置的预测值，以及各场的误差。计算应力时，先用自动微分求位移梯度，再由小应变关系和平面应力本构计算应力。
+[results/femnn](results/femnn/) 和 [results/dfem](results/dfem/) 各含训练后的模型权重、训练历史、加密网格预测、顶边五个指定位置的预测值，以及各场的误差。计算应力时，先用自动微分求位移梯度，再由小应变关系和平面应力本构计算应力。
 
-在圆孔梁算例目录 `Elasticity_FEM_NN_example3_ZHL` 下运行以下命令。Python 依赖见 [requirements.txt](requirements.txt)，论文图使用 Times New Roman。训练记录的 PyTorch 版本为 2.6.0+cu124。前两条命令读取已有权重并更新各自的评估结果。后两条从头训练，并把新结果写入单独的目录。
+在圆孔梁算例目录 `Elasticity_FEM_NN_example3_ZHL` 下运行以下命令。Python 依赖见 [requirements.txt](requirements.txt)，绘图使用 Times New Roman。训练记录的 PyTorch 版本为 2.6.0+cu124。前两条命令读取已有权重并更新各自的评估结果。后两条从头训练，并把新结果写入单独的目录。
 
 ```powershell
 python evaluate_fields.py femnn
@@ -35,15 +35,15 @@ addpath('fem')
 solve_refined_q4_reference('refined_q4_check.mat');
 ```
 
-## 论文图表
+## 网格、位移与应力结果
 
-| 结果 | 内容 | 生成命令 |
-| --- | --- | --- |
-| [图 2](figures/Fig08_beam_geometry_meshes.pdf)、[图 3](figures/Fig09_beam_reference_strains.pdf)、[图 4](figures/Fig10_beam_sampling_comparison.pdf) | 几何与网格、FEM 参考应变、采样布置 | `python plots/plot_geometry_strains_sampling.py` |
-| [图 5](figures/Fig11_FEM_NN_residual_fields.pdf)、[图 6](figures/Fig12_DFEM_energy_fields.pdf) | FEM-NN 和 DFEM 的位移、应力及误差 | `python plots/plot_method_comparisons.py` |
-| [表 3 数据](tables/Table04_top_boundary.csv) 和 [LaTeX 表格](tables/Table04_top_boundary.tex) | 顶边五点的位移与应力 | `python tables/make_top_boundary_table.py` |
+| 图表 | 生成命令 |
+| --- | --- |
+| [几何与网格](figures/Fig08_beam_geometry_meshes.pdf)、[FEM 参考应变](figures/Fig09_beam_reference_strains.pdf)、[采样点布置](figures/Fig10_beam_sampling_comparison.pdf) | `python plots/plot_geometry_strains_sampling.py` |
+| [FEM-NN 位移、应力及误差](figures/Fig11_FEM_NN_residual_fields.pdf)、[DFEM 位移、应力及误差](figures/Fig12_DFEM_energy_fields.pdf) | `python plots/plot_method_comparisons.py` |
+| 顶边五个位置的位移与应力（[CSV 数据](tables/Table04_top_boundary.csv)、[LaTeX 表格](tables/Table04_top_boundary.tex)） | `python tables/make_top_boundary_table.py` |
 
-图 4(a) 按 Fuhg 和 Bouklas 的文献重建 300 x 150 的 mDEM 采样网格，孔外有 44,296 个网格点。图 5 和图 6 分别将 FEM-NN 和 DFEM 与加密 Q4 FEM 参考解比较，表 3 给出这三种方法在顶边五个位置的数值。
+采样点布置图中的 mDEM 网格根据 Fuhg 和 Bouklas 的文献重建。300 × 150 的网格在圆孔以外有 44,296 个点。位移与应力云图分别把 FEM-NN 和 DFEM 的预测与加密 Q4 FEM 参考解比较。
 
 ## 无量纲应力散度
 
@@ -53,11 +53,11 @@ $$
 r_x=\frac{\partial\sigma_{xx,\mathrm{nd}}}{\partial x_{\mathrm{nd}}}+\frac{\partial\sigma_{xy,\mathrm{nd}}}{\partial y_{\mathrm{nd}}},\qquad r_y=\frac{\partial\sigma_{xy,\mathrm{nd}}}{\partial x_{\mathrm{nd}}}+\frac{\partial\sigma_{yy,\mathrm{nd}}}{\partial y_{\mathrm{nd}}}.
 $$
 
-### 论文图 7 的数字怎么读
+### 应力散度云图与分量 RMS
 
-图 7（[PDF](stress_divergence/stress_divergence_three_methods_linear.pdf)、[PNG](stress_divergence/stress_divergence_three_methods_linear.png)）从左到右依次比较 Q4 FEM、FEM-NN 和 DFEM。每个数字概括梁域内一个方向的局部平衡残差。例如，FEM-NN 上排的 **2.62** 是水平分量 $r_x$ 的面积加权均方根（RMS），下排的 **3.44** 是竖直分量 $r_y$ 的面积加权均方根。[四列扩展图](stress_divergence/stress_divergence_four_methods_linear.pdf) 增加了标准 PINN，计算方法相同。
+[三种方法的应力散度云图](stress_divergence/stress_divergence_three_methods_linear.png)（[可下载的 PDF 图](stress_divergence/stress_divergence_three_methods_linear.pdf)）从左到右依次比较 Q4 FEM、FEM-NN 和 DFEM。每个数字概括梁域内一个方向的局部平衡残差。例如，FEM-NN 上排的 **2.62** 是水平分量 $r_x$ 的面积加权均方根（RMS），下排的 **3.44** 是竖直分量 $r_y$ 的面积加权均方根。[四列扩展图](stress_divergence/stress_divergence_four_methods_linear.pdf) 增加了标准 PINN，计算方法相同。
 
-**图下的数字**按论文式 (28) 计算。Q4 FEM 在加密网格上求解。FEM-NN 和 DFEM 在粗网格上训练，再到同一张加密网格上评估。计算各方法的 RMS 时，每个 Q4 单元取 $2\times2=4$ 个高斯点，14,848 个单元合计 59,392 点。计算水平 RMS 时，将每个点的 $r_x$ 平方，按该点代表的物理面积 $w_g$ 加权求平均，再开平方。计算竖直 RMS 时，把 $r_x$ 换成 $r_y$。$w_g$ 等于参考单元的高斯积分权重乘以该点映射的雅可比行列式绝对值。所有点的权重之和等于这些 Q4 单元的总面积，约为 1.96860 平方米。
+Q4 FEM 在加密网格上求解。FEM-NN 和 DFEM 在粗网格上训练，再到同一张加密网格上评估。计算各方法的 RMS 时，每个 Q4 单元取 $2\times2=4$ 个高斯点，14,848 个单元合计 59,392 点。计算水平 RMS 时，将每个点的 $r_x$ 平方，按该点代表的物理面积 $w_g$ 加权求平均，再开平方。计算竖直 RMS 时，把 $r_x$ 换成 $r_y$。$w_g$ 等于参考单元的高斯积分权重乘以该点映射的雅可比行列式绝对值。所有点的权重之和等于这些 Q4 单元的总面积，约为 1.96860 平方米。
 
 $$
 \mathrm{RMS}(r_a)=\sqrt{\frac{\sum_g w_g\,r_a(g)^2}{\sum_g w_g}},\qquad a=x,y.

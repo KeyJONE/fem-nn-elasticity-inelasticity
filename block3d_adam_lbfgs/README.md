@@ -73,10 +73,10 @@ GitHub 版本提供了五步[已提取的 Abaqus 参考场和荷载-沉降数据
 
 ## 5. 3 个与 30 个输入特征
 
-对应理论稿 `NN_FEM_Plasticity.pdf`（未收录于本仓库）第 4.4 节和附录 E。两组均采用 `representation='symmetric_fourier'`，共享折叠坐标和位移构造。3 特征组设 `frequencies=[]`。30 特征组设 `frequencies=[1, 2, 4, 6]`，在 3 个折叠坐标之外加入 3 个网格层坐标、12 个正弦项和 12 个余弦项。
+两组均采用 `representation='symmetric_fourier'`，共享折叠坐标和位移构造。3 特征组设 `frequencies=[]`。30 特征组设 `frequencies=[1, 2, 4, 6]`，在 3 个折叠坐标之外加入 3 个网格层坐标、12 个正弦项和 12 个余弦项。
 
 30 特征组的五个加载步位于 `results/step_01` 至 `results/step_05`。3 特征组保存了[第 1 步](results/step_01_compare_3_30_features/)和[第 2 步](results/step_02_compare_3_30_features/)的场文件 `A_final_result.npz` 和对应的两组对照图。复算这组对照时，在主脚本设置 `TRAIN_THROUGH_STEP=2` 和独立的 `OUTPUT_DIRECTORY`。
 
-本项目与论文表 2 的块体材料参数一致：$E=10$ GPa、$\nu=0.48$、初始屈服应力 0.8487 MPa，理想弹塑性。PDF 第 35 至 36 页的正文给出了另一组数值。
+块体采用理想弹塑性材料，$E=10$ GPa，$\nu=0.48$，初始屈服应力为 0.8487 MPa。
 
 换电脑复制整个项目，依赖见 `requirements.txt`。`DEVICE = 'auto'` 自动选可用 GPU，否则用 CPU；控制台会显示设备。随机种子固定，但不同 GPU 结果允许略有差异。
