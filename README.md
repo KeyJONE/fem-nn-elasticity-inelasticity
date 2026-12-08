@@ -14,9 +14,9 @@ FEM-NN and finite element second-order cone programming (FE-SOCP) estimate the t
 
 ## [Cyclic loading of a notched plate](j2_notched_plate_plane_strain_bbar/)
 
-A plane-strain plate undergoes tensile loading, unloading, and reverse loading. The two-dimensional B-bar correction is shared equally between the two in-plane normal strains, and the total out-of-plane strain stays zero. The material update uses three-dimensional J2 plasticity with isotropic hardening. [Background on the 2D B-bar correction (in Chinese)](https://mp.weixin.qq.com/s/7Tn-LuvGMfGxOUnXCqdwWQ).
+A plane-strain plate undergoes tensile loading, unloading, and reverse loading. NFEM-EP minimizes the residual on the free degrees of freedom. Both NFEM-EP and the reference FEM use a two-dimensional B-bar correction, eight Gauss points per Hex8 element, and three-dimensional J2 plasticity with isotropic hardening. A separate script implements the one-point dimensionless deep energy method (DEM). [Background on the 2D B-bar correction (in Chinese)](https://mp.weixin.qq.com/s/7Tn-LuvGMfGxOUnXCqdwWQ).
 
-![Notched plate mesh, displacement constraints, and three-step loading history](j2_notched_plate_plane_strain_bbar/figures/notched_plate_geometry_loading.png)
+![Notched plate mesh, displacement constraints, and three-step loading history](j2_notched_plate_plane_strain_bbar/data/notched_plate_geometry_loading.png)
 
 ## [Indentation of a three-dimensional elastoplastic block](block3d_adam_lbfgs/)
 

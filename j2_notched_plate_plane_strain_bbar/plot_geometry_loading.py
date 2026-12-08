@@ -8,8 +8,8 @@ from matplotlib.collections import LineCollection, PolyCollection
 from matplotlib.patches import Polygon
 import numpy as np
 
-from readinp_3D import setup_domain
-from subPFIG import BuildTopSurfaceTriangulation
+from abaqus_mesh import setup_domain
+from plot_nodal_fields import BuildTopSurfaceTriangulation
 
 
 ROOT = Path(__file__).resolve().parent
@@ -77,10 +77,10 @@ def geometry(ax, domain):
 def main():
     plt.rcParams.update({"font.family":"serif", "font.serif":["STIXGeneral","DejaVu Serif"],
                          "font.size":13, "mathtext.fontset":"stix"})
-    domain = setup_domain(str(ROOT / "data" / "Hole"), [0.5, 0.5, 1.0])
+    domain = setup_domain(str(ROOT / "data" / "notched_plate"), [0.5, 0.5, 1.0])
     v = [0.]
     for step in (1, 2, 3):
-        with np.load(ROOT / "save data" / f"NNFEM_Step{step}_Results.npz") as data:
+        with np.load(ROOT / "save_data" / f"step_{step:02d}_fields.npz") as data:
             v.append(float(data["applied_displacement"].item()) * 1000)
 
     fig = plt.figure(figsize=(9.8,4.8))
@@ -95,7 +95,7 @@ def main():
     path.tick_params(direction="out", length=4, pad=5)
     fig.text(.025,.96,"(a)  Plane-strain mesh and constraints", fontsize=15, va="top")
     fig.text(.565,.96,"(b)  Cyclic displacement history", fontsize=15, va="top")
-    fig.savefig(ROOT / "figures" / "notched_plate_geometry_loading.png", dpi=260,
+    fig.savefig(ROOT / "data" / "notched_plate_geometry_loading.png", dpi=260,
                 bbox_inches="tight", pad_inches=.07, facecolor="white")
     plt.close(fig)
 

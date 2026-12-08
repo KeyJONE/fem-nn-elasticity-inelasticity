@@ -1,10 +1,10 @@
-# Block3D：PyCharm 操作速查
+# 三维弹塑性块体的局部压入（标准三维 B-bar）
 
 **首次从 GitHub 下载后，训练必须从第 1 个加载步开始。** 仓库提供的 `final_result.npz` 可直接重画五步结果。续训需要 `candidate_checkpoint.pt`，这五个文件每个约 43 MB，均未上传。本地训练生成相应检查点后，即可从该步续训。
 
 块体采用标准三维 B-bar。每个 Hex8 单元在八个高斯点上计算体积应变的体积加权平均值。平均值与当前高斯点体积应变之差的三分之一分别加到三个正应变分量上，再进行三维 J2 本构更新。
 
-打开 `Main_DeepFEM_Plasticity.py`，修改顶部设置，保存后点击运行。使用已配置的解释器，**脚本参数留空**；不需要 CMD。结果默认保存在项目 `results`。
+打开 `train_nfem_ep.py`，修改顶部设置，保存后点击运行。使用已配置的解释器，**脚本参数留空**；不需要 CMD。结果默认保存在项目 `results`。
 
 ## 1. 从头训练 1–4 步或 1–5 步
 
@@ -29,7 +29,7 @@ STEP_BUDGETS = {
 
 ## 2. 只重画，不重新训练
 
-字体、色标和视角改 `plot_fields.py`，然后在 main 设置：
+字体、色标和视角改 `plot_fields.py`，然后在 `train_nfem_ep.py` 中设置：
 
 ```python
 RUN_MODE = 'plot'
@@ -48,7 +48,7 @@ RESUME_CHECKPOINT = 'results/step_04/candidate_checkpoint.pt'
 RESUME_THROUGH_STEP = 5
 ```
 
-点击 main，Step 5 使用 `STEP_BUDGETS[5]` 的预算，前四步保留。Step 5 累计沉降为 **1.75 mm**，不是 2 mm。
+运行 `train_nfem_ep.py`，Step 5 使用 `STEP_BUDGETS[5]` 的预算，前四步保留。Step 5 累计沉降为 **1.75 mm**，不是 2 mm。
 
 给已保存的 Step 5 追加 L-BFGS 迭代，则改为：
 
@@ -75,7 +75,7 @@ GitHub 版本提供了五步[已提取的 Abaqus 参考场和荷载-沉降数据
 
 两组均采用 `representation='symmetric_fourier'`，共享折叠坐标和位移构造。3 特征组设 `frequencies=[]`。30 特征组设 `frequencies=[1, 2, 4, 6]`，在 3 个折叠坐标之外加入 3 个网格层坐标、12 个正弦项和 12 个余弦项。
 
-30 特征组的五个加载步位于 `results/step_01` 至 `results/step_05`。3 特征组保存了[第 1 步](results/step_01_compare_3_30_features/)和[第 2 步](results/step_02_compare_3_30_features/)的场文件 `A_final_result.npz` 和对应的两组对照图。复算这组对照时，在主脚本设置 `TRAIN_THROUGH_STEP=2` 和独立的 `OUTPUT_DIRECTORY`。
+30 特征组的五个加载步位于 `results/step_01` 至 `results/step_05`。3 特征组保存了[第 1 步](results/feature_comparison/step_01/)和[第 2 步](results/feature_comparison/step_02/)的场文件 `fields_3_features.npz` 和对应的两组对照图。复算这组对照时，在主脚本设置 `TRAIN_THROUGH_STEP=2` 和独立的 `OUTPUT_DIRECTORY`。
 
 块体采用理想弹塑性材料，$E=10$ GPa，$\nu=0.48$，初始屈服应力为 0.8487 MPa。
 
