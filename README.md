@@ -8,7 +8,7 @@ A linearly varying shear traction acts on the top edge of a plane-stress beam. T
 
 ## [Tensile load identification in a cube with a spherical cavity](spherical_cavity_load_identification/)
 
-FEM-NN and finite element second-order cone programming (FE-SOCP) estimate the applied tensile traction from sparse, noisy displacement measurements. Both methods use the same 20 sets of observations on an octant mesh.
+FEM-NN and finite element second-order cone programming (FE-SOCP) estimate the tensile traction from sparse displacement measurements on an octant mesh. A baseline study uses 20 observation sets at 3% noise. A sweep of the equilibrium weight uses five of those sets at both 3% and 9% noise, with the same sampled nodes and noise draws at both levels.
 
 ![Cube under tension, octant model, and graded hexahedral mesh](spherical_cavity_load_identification/results/octant_hex8_mesh_1764_graded.png)
 
