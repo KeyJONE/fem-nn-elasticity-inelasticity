@@ -17,7 +17,7 @@
 
 [FEM-NN](train_femnn.py) 最小化未约束节点自由度上的无量纲离散力平衡残差范数（L2）。[DFEM](train_dfem.py) 最小化无量纲离散总势能。两种方法在同一粗网格上分别训练，使用相同的[网络结构](model.py)和初始权重。从输入坐标到输出位移共有 7 个 tanh 隐藏层，每层 60 个神经元。代码将第一层命名为 `input_layer`，其余六层列在 `hidden_layers` 中。训练使用双精度、Xavier 初始化和随机种子 1234。两组均训练 50,000 步 Adam，初始学习率为 0.001，在第 20,000 和 35,000 步完成后各乘以 0.1。本算例使用的参考尺度为 2 m、0.04 m、20 Pa 和 40 N，分别对应长度、位移、应力和力。
 
-[results/femnn](results/femnn/) 和 [results/dfem](results/dfem/) 各含训练后的模型权重、训练历史、加密网格预测、顶边五个指定位置的预测值，以及各场的误差。计算应力时，先用自动微分求位移梯度，再由小应变关系和平面应力本构计算应力。
+[results/femnn](results/femnn/) 和 [results/dfem](results/dfem/) 各含训练后的模型权重、训练历史、加密网格预测、顶边五个指定位置的预测值，以及各场的误差。
 
 在圆孔梁算例目录 `Elasticity_FEM_NN_example3_ZHL` 下运行以下命令。Python 依赖见 [requirements.txt](requirements.txt)，绘图使用 Times New Roman。训练记录的 PyTorch 版本为 2.6.0+cu124。前两条命令读取已有权重并更新各自的评估结果。后两条从头训练，并把新结果写入单独的目录。
 
@@ -43,7 +43,11 @@ solve_refined_q4_reference('refined_q4_check.mat');
 | [FEM-NN 位移、应力及误差](figures/Fig11_FEM_NN_residual_fields.pdf)、[DFEM 位移、应力及误差](figures/Fig12_DFEM_energy_fields.pdf) | `python plots/plot_method_comparisons.py` |
 | 顶边五个位置的位移与应力（[CSV 数据](tables/Table04_top_boundary.csv)、[LaTeX 表格](tables/Table04_top_boundary.tex)） | `python tables/make_top_boundary_table.py` |
 
-采样点布置图中的 mDEM 网格根据 Fuhg 和 Bouklas 的文献重建。300 × 150 的网格在圆孔以外有 44,296 个点。位移与应力云图分别把 FEM-NN 和 DFEM 的预测与加密 Q4 FEM 参考解比较。
+采样点布置图中的 mDEM 网格根据 Fuhg 和 Bouklas 的文献重建。300 × 150 的网格在圆孔以外有 44,296 个点。
+
+应力云图中，只有 Q4 FEM 参考场需要外推。每个 Q4 单元先将 4 个高斯点的应变外推到角节点，在共享节点按相邻单元面积加权平均，再由平面应力本构得到参考应力。FEM-NN 和 DFEM 都直接在同一加密网格的节点处对网络位移做自动微分，由位移梯度和同一平面应力本构得到预测应力。
+
+云图中标注的相对 $L_2$ 误差按 $\sigma_{xx}$、$\sigma_{yy}$、$\sigma_{xy}$ 三个应力分量分别计算。对每个分量，将节点预测值与参考值之差的二范数除以节点参考值的二范数，全部 15,152 个节点等权。
 
 ## 无量纲应力散度
 
