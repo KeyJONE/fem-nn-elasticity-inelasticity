@@ -36,8 +36,8 @@ python plot_nodal_fields.py
 
 ## 无量纲 DEM 对照代码
 
-[train_dem.py](train_dem.py) 在同一缺口板上实现 He 等的增量能量法。DEM 对每个 Hex8 在单元中心用普通形函数梯度作一点积分，无 B-bar 修正，塑性状态随三个加载步连续更新。优化量为 $\Pi/(F_{\rm ref}U_{\rm ref})$，其中 $U_{\rm ref}=0.01$ m，$F_{\rm ref}U_{\rm ref}=20$ MJ。运行以下命令会将 DEM 自己的结果写入独立目录 `dem_results/`。[He 等，International Journal of Plasticity (2023)](https://doi.org/10.1016/j.ijplas.2023.103531)
+[train_dfem.py](train_dfem.py) 在同一缺口板上实现 He 等的增量能量法。DEM 对每个 Hex8 在单元中心用普通形函数梯度作一点积分，无 B-bar 修正，塑性状态随三个加载步连续更新。优化量为 $\Pi/(F_{\rm ref}U_{\rm ref})$，其中 $U_{\rm ref}=0.01$ m，$F_{\rm ref}U_{\rm ref}=20$ MJ。运行以下命令会将 DEM 自己的结果写入独立目录 `dem_results/`。[He 等，International Journal of Plasticity (2023)](https://doi.org/10.1016/j.ijplas.2023.103531)
 
 ```powershell
-python train_dem.py
+python train_dfem.py
 ```
