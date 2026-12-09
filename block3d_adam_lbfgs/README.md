@@ -83,6 +83,8 @@ GitHub 版本提供了五步[已提取的 Abaqus 参考场和荷载-沉降数据
 
 30 特征组的五个加载步位于 `results/step_01` 至 `results/step_05`。3 特征组保存了[第 1 步](results/feature_comparison/step_01/)和[第 2 步](results/feature_comparison/step_02/)的场文件 `fields_3_features.npz` 和对应的两组对照图。复算这组对照时，在主脚本设置 `TRAIN_THROUGH_STEP=2` 和独立的 `OUTPUT_DIRECTORY`。
 
+**30 特征组的五个加载步均在达到各自预设的迭代次数后停止。** 第 1 至第 5 步结束时，自由度上的相对平衡残差依次为 2.54%、1.30%、2.60%、1.35% 和 0.27%，均高于 0.1% 的收敛阈值。[各步训练记录](results/summary.csv)
+
 块体采用理想弹塑性材料，$E=10$ GPa，$\nu=0.48$，初始屈服应力为 0.8487 MPa。
 
 换电脑复制整个项目，依赖见 `requirements.txt`。`DEVICE = 'auto'` 自动选可用 GPU，否则用 CPU；控制台会显示设备。随机种子固定，但不同 GPU 结果允许略有差异。
